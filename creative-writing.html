@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creative Writing Practice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#4a3d57;--muted:#8f809c;--pink:#f7b8d3;--pink-d:#e0709f;--pink-l:#fff0f6;--lilac:#e6daf8;--lilac-d:#9b7fd4;--lilac-l:#f6f1fd;--ok:#4fb88b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Quicksand',system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:780px;margin:0 auto;padding:30px 16px 70px}
+header{text-align:center;margin-bottom:22px}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-style:italic;font-size:3rem;line-height:1.1;margin:0;letter-spacing:2px;color:var(--pink-d)}
+h1 span{color:var(--pink-d);font-style:italic;font-weight:400}
+header p{color:var(--muted);margin:8px 0 0}
+.card{border-radius:22px;padding:20px;margin-bottom:20px;border:2px solid var(--lilac-l);box-shadow:0 6px 24px rgba(224,112,159,.12);background:#fff}
+h2{margin:0 0 4px;font-size:1.15rem;color:var(--pink-d)}
+.sub{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.prompts{display:grid;gap:12px}
+.pr{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;font:inherit;color:var(--ink);background:var(--lilac-l);border:2.5px solid transparent;border-radius:18px;padding:14px 16px;cursor:pointer;transition:.15s}
+.pr:hover{border-color:var(--pink)}
+.pr.on{background:var(--pink-l);border-color:var(--pink-d)}
+.pr .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--lilac);color:var(--lilac-d);display:flex;align-items:center;justify-content:center;font-weight:700}
+.pr.on .n{background:var(--pink-d);color:#fff}
+.pr .t{flex:1}
+.chosen{background:var(--pink-l);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:600;min-height:48px}
+.chosen.empty{background:var(--lilac-l);color:var(--muted);font-weight:500}
+textarea,input[type=text]{font:inherit;width:100%;padding:12px 14px;border:2px solid var(--lilac);border-radius:14px;color:var(--ink);background:#fff}
+textarea{min-height:300px;resize:vertical;line-height:1.6}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--pink-d)}
+textarea:disabled{background:var(--lilac-l);cursor:not-allowed}
+.meter{margin:12px 0 4px}
+.bar{height:12px;background:var(--lilac-l);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--pink-d));border-radius:999px;transition:width .25s}
+.meter.done .fill{background:linear-gradient(90deg,#8ad9b6,var(--ok))}
+.mt{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-top:6px;font-size:.95rem}
+.mt .c{color:var(--pink-d)}.meter.done .mt .c{color:var(--ok)}
+.mt .left{color:var(--muted);font-weight:600}
+button.main{font:inherit;font-weight:700;background:var(--pink-d);color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer;margin:10px 6px 0 0}
+button.main:disabled{opacity:.4;cursor:not-allowed}
+button.alt{background:var(--lilac);color:var(--ink)}
+.hint{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+#msg{font-weight:700;color:var(--pink-d);margin-top:12px;min-height:1.4em}
+#paste{display:none;width:100%;height:120px;margin-top:10px;font-size:.85rem;min-height:0}
+label.l{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:0 0 4px;letter-spacing:.5px}
+</style></head><body>
+<div class="wrap">
+<header>
+  <h1>Creative <span>Writing</span></h1>
+  <p>Pick a prompt, write at least 300 words, and send it to your teacher.</p>
+</header>
+
+<div class="card">
+  <h2>Step 1 · Choose a prompt</h2>
+  <p class="sub">Tap the question you want to write about.</p>
+  <div class="prompts" id="prompts"></div>
+</div>
+
+<div class="card">
+  <h2>Step 2 · Write</h2>
+  <div class="chosen empty" id="chosen">Choose a prompt above to start writing ✿</div>
+  <textarea id="text" placeholder="Choose a prompt first, then start writing here…" aria-label="Your writing" disabled></textarea>
+  <div class="meter" id="meter">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="mt"><span class="c"><span id="count">0</span> / <span id="min">300</span> words</span><span class="left" id="left"></span></div>
+  </div>
+  <p class="hint">Your text is saved on this device while you write, so you can come back to finish it.</p>
+</div>
+
+<div class="card">
+  <h2>Step 3 · Send to your teacher</h2>
+  <p class="sub" id="sendsub">You can send it when you reach 300 words.</p>
+  <label class="l" for="name">YOUR NAME</label>
+  <input type="text" id="name" placeholder="Write your name">
+  <button class="main" id="wa" type="button" disabled>Send to my teacher on WhatsApp</button>
+  <button class="main alt" id="copy" type="button">Copy my text</button>
+  <textarea id="paste" readonly></textarea>
+  <div id="msg"></div>
+</div>
+
+<script>
+/* ===== EDIT HERE =====
+   WHATSAPP: your number with country code, digits only
+   MIN_WORDS: words needed before the student can send
+   PROMPTS: the questions the student can choose from */
+const WHATSAPP="5571993326939";
+const MIN_WORDS=300;
+const PROMPTS=[
+ "Describe a moment or experience that changed the way you see yourself or the world. What did it teach you—and how has it shaped your thinking since?",
+ "What is a problem in your local community that you care about? Why does it bother you?",
+ "What is something about your school or community you wish adults understood better? Why?"
+];
+/* ===== END EDIT ===== */
+
+const $=id=>document.getElementById(id);
+let chosen=-1;
+function words(t){return t.trim()?t.trim().split(/\s+/).filter(w=>/[A-Za-z0-9À-ÿ]/.test(w)).length:0}
+function save(){try{localStorage.setItem('cw_draft',JSON.stringify({p:chosen,t:$('text').value,n:$('name').value}))}catch(e){}}
+function update(){
+ const n=words($('text').value),ok=n>=MIN_WORDS;
+ $('count').textContent=n;$('min').textContent=MIN_WORDS;
+ $('fill').style.width=Math.min(100,n/MIN_WORDS*100)+'%';
+ $('meter').classList.toggle('done',ok);
+ $('left').textContent=ok?'🎉 You reached '+MIN_WORDS+' words!':(MIN_WORDS-n)+' more word'+(MIN_WORDS-n===1?'':'s')+' to go';
+ $('wa').disabled=!ok;
+ $('sendsub').textContent=ok?'Great job! You can send your writing now.':'You can send it when you reach '+MIN_WORDS+' words. Keep writing!';
+}
+function choose(i){
+ chosen=i;
+ document.querySelectorAll('.pr').forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('chosen').className='chosen';$('chosen').textContent='Prompt '+(i+1)+': '+PROMPTS[i];
+ const ta=$('text');ta.disabled=false;ta.placeholder='Start writing here…';
+ ta.focus({preventScroll:true});save();
+}
+const box=$('prompts');
+PROMPTS.forEach((p,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='pr';
+ const n=document.createElement('span');n.className='n';n.textContent=i+1;
+ const t=document.createElement('span');t.className='t';t.textContent=p;
+ b.appendChild(n);b.appendChild(t);b.onclick=()=>choose(i);box.appendChild(b);
+});
+$('text').addEventListener('input',()=>{update();save();$('msg').textContent=''});
+$('name').addEventListener('input',save);
+function message(){
+ const n=words($('text').value),name=($('name').value||'').trim()||'Student';
+ return 'Creative writing - '+name+'\nPrompt '+(chosen+1)+': '+PROMPTS[chosen]+'\nWords: '+n+'\n\n'+$('text').value.trim();
+}
+$('wa').onclick=()=>{
+ if(words($('text').value)<MIN_WORDS||chosen<0){$('msg').textContent='Write at least '+MIN_WORDS+' words to send ✿';return}
+ $('msg').textContent='WhatsApp is opening. If the message looks cut off, use “Copy my text” and paste it ✿';
+ window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(message()),'_blank');
+};
+$('copy').onclick=async()=>{
+ if(chosen<0||!$('text').value.trim()){$('msg').textContent='Write something first ✿';return}
+ const t=message(),ta=$('paste');
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied! ✿';ta.style.display='none'}
+ catch(e){ta.value=t;ta.style.display='block';ta.select();$('msg').textContent='Select all the text below and copy it ✿'}
+};
+try{
+ const d=JSON.parse(localStorage.getItem('cw_draft')||'null');
+ if(d){$('name').value=d.n||'';if(d.p>=0&&d.p<PROMPTS.length){choose(d.p);$('text').value=d.t||''}}
+}catch(e){}
+update();
+</script>
+</div></body></html>
